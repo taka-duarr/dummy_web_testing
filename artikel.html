@@ -38,7 +38,7 @@
 
         <i class="fa-regular fa-calendar-days"></i>
 
-        <span>Rabu, 28 Oktober 2026 | <strong>12:45 WIB</strong> - Surabaya, Jawa Timur</span>
+        <span>Rabu, 28 Oktober 2026 | <strong>12:45 WIB</strong> - <span id="userCityLabel">Surabaya, Jawa Timur</span></span>
 
       </div>
 
@@ -65,82 +65,6 @@
         <a href="#" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
 
         <a href="#" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-
-      </div>
-
-    </div>
-
-  </div>
-
-<!-- ================================================== -->
-
-  <!-- NOTIFIKASI IZIN AKSES LOKASI (GEOLOCATION POP-UP)  -->
-
-  <!-- ================================================== -->
-
-  <div id="bjGeoBanner" class="bj-geo-prompt-bar">
-
-    <div class="bj-geo-prompt-inner">
-
-      <div class="bj-geo-prompt-left">
-
-        <div class="bj-geo-icon-pulse" id="geoPulseIcon">
-
-          <i class="fa-solid fa-location-crosshairs"></i>
-
-        </div>
-
-        <div>
-
-          <div class="bj-geo-title" id="geoBannerTitle">
-
-            <i class="fa-solid fa-map-pin" style="color: #22c55e;"></i>
-
-            Personalisasi Berita &amp; Rekomendasi Sponsor Lokal
-
-          </div>
-
-          <div class="bj-geo-desc" id="geoBannerDesc">
-
-            Izinkan akses lokasi peramban Anda untuk menerima berita regional terdekat dan penawaran sponsor lokal Jawa Timur yang relevan.
-
-          </div>
-
-        </div>
-
-      </div>
-
-      <div class="bj-geo-prompt-right">
-
-        <button id="btnAllowGeoPrompt" class="bj-geo-btn-allow" onclick="handleRequestLocation()">
-
-          <i class="fa-solid fa-location-arrow"></i> Izinkan Lokasi
-
-        </button>
-
-        <button id="btnDismissGeoPrompt" class="bj-geo-btn-dismiss" onclick="dismissLocationPrompt()">
-
-          Nanti Saja
-
-        </button>
-
-        
-
-        <!-- Quick Simulators for Testing & Presentation -->
-
-        <div class="bj-geo-quick-sim">
-
-          <span style="font-weight: 600; color: #94a3b8;"><i class="fa-solid fa-flask"></i> Uji Cepat:</span>
-
-          <button type="button" onclick="setSimulatedLocation(-7.2575, 112.7521, 'Surabaya')">Surabaya</button>
-
-          <button type="button" onclick="setSimulatedLocation(-7.9797, 112.6304, 'Malang')">Malang</button>
-
-          <button type="button" onclick="setSimulatedLocation(-7.4478, 112.7183, 'Sidoarjo')">Sidoarjo</button>
-
-          <button type="button" onclick="setSimulatedLocation(-6.2088, 106.8456, 'Jakarta')">Jakarta</button>
-
-        </div>
 
       </div>
 
@@ -602,10 +526,16 @@
 
       </a>
 
+      
+    <!-- Quick Simulators for Testing & Presentation in HUD -->
+    <div style="margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 4px; font-size: 11px;">
+      <span style="color: #94a3b8;"><i class="fa-solid fa-flask"></i> Uji Kota:</span>
+      <button type="button" onclick="setSimulatedLocation(-7.2575, 112.7521, 'Surabaya')" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:10.5px;">Surabaya</button>
+      <button type="button" onclick="setSimulatedLocation(-7.9797, 112.6304, 'Malang')" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:10.5px;">Malang</button>
+      <button type="button" onclick="setSimulatedLocation(-7.4478, 112.7183, 'Sidoarjo')" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:10.5px;">Sidoarjo</button>
+      <button type="button" onclick="setSimulatedLocation(-6.2088, 106.8456, 'Jakarta')" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:10.5px;">Jakarta</button>
     </div>
-
   </div>
-
   <!-- Smart Tracker Library dipanggil dari Web 2 -->
 
   <script src="http://localhost:3000/tracker.js" async defer></script>
@@ -640,239 +570,62 @@
 
   </script>
 
-<!-- Geolocation Prompt & HUD Sync Script -->
-
+<!-- Geolocation Auto-Request Script (Browser Native Prompt) -->
   <script>
-
-    async function handleRequestLocation() {
-
-      const btn = document.getElementById('btnAllowGeoPrompt');
-
-      if (btn) {
-
-        btn.disabled = true;
-
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Meminta Izin...';
-
-      }
-
-      if (window.PixelTracker && typeof window.PixelTracker.requestLocationConsent === 'function') {
-
-        window.PixelTracker.requestLocationConsent(async (result) => {
-
-          if (result.ok) {
-
-            await applyResolvedLocation(result.coords.lat, result.coords.lon, 'HTML5 GPS Peramban');
-
-          } else {
-
-            handleLocationDenied(result.message || result.error || 'Akses ditolak');
-
-          }
-
-        });
-
-      } else if ('geolocation' in navigator) {
-
-        navigator.geolocation.getCurrentPosition(
-
-          async (pos) => {
-
-            const coords = { lat: pos.coords.latitude, lon: pos.coords.longitude, granted: true };
-
-            sessionStorage.setItem('pt_geo_coords', JSON.stringify(coords));
-
-            await applyResolvedLocation(coords.lat, coords.lon, 'HTML5 GPS Peramban');
-
-          },
-
-          (err) => {
-
-            handleLocationDenied(err.message);
-
-          },
-
-          { enableHighAccuracy: true, timeout: 8000 }
-
-        );
-
-      } else {
-
-        handleLocationDenied('Peramban Anda tidak mendukung sensor geolokasi.');
-
-      }
-
-    }
-
-    async function applyResolvedLocation(lat, lon, sourceName) {
-
-      try {
-
-        const res = await fetch(`http://localhost:3000/api/track/resolve-geo?lat=${lat}&lon=${lon}`);
-
-        const data = await res.json();
-
-        const geo = data.geo || { city: 'Surabaya', province: 'Jawa Timur' };
-
-        // Update UI Banner
-
-        const bannerTitle = document.getElementById('geoBannerTitle');
-
-        const bannerDesc = document.getElementById('geoBannerDesc');
-
-        const btnAllow = document.getElementById('btnAllowGeoPrompt');
-
-        const pulseIcon = document.getElementById('geoPulseIcon');
-
-        if (pulseIcon) {
-
-          pulseIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
-
-          pulseIcon.style.borderColor = '#16a34a';
-
-          pulseIcon.style.color = '#16a34a';
-
-          pulseIcon.style.animation = 'none';
-
-        }
-
-        if (bannerTitle) {
-
-          bannerTitle.innerHTML = `<span style="color: #22c55e;"><i class="fa-solid fa-circle-check"></i> Lokasi Terverifikasi:</span> <strong>${geo.city}, ${geo.province}</strong>`;
-
-        }
-
-        if (bannerDesc) {
-
-          bannerDesc.innerHTML = `Koordinat: <code style="background: rgba(0,0,0,0.4); padding: 1px 5px; border-radius: 3px;">Lat: ${Number(lat).toFixed(4)}, Lon: ${Number(lon).toFixed(4)}</code> &bull; Sumber: ${sourceName} &bull; Sponsor wilayah terdekat disesuaikan.`;
-
-        }
-
-        if (btnAllow) {
-
-          btnAllow.style.display = 'none';
-
-        }
-
-        // Update HUD
-
-        const stream = document.getElementById('hudLogStream');
-
-        if (stream) {
-
-          stream.innerHTML = `<span style="color: #22c55e; font-weight: bold;">[${new Date().toLocaleTimeString('id-ID')}] 📍 GEOLOKASI AKTIF:</span> Terdeteksi <strong>${geo.city}, ${geo.province}</strong> (Lat: ${Number(lat).toFixed(4)}, Lon: ${Number(lon).toFixed(4)}). Beacon berikutnya akan mencatat lokasi ini!`;
-
-        }
-
-        // Auto collapse banner after 6s
-
-        setTimeout(() => {
-
-          const banner = document.getElementById('bjGeoBanner');
-
-          if (banner) {
-
-            banner.style.transition = 'all 0.5s ease';
-
-            banner.style.opacity = '0';
-
-            setTimeout(() => { banner.style.display = 'none'; }, 500);
-
-          }
-
-        }, 6000);
-
-      } catch (e) {
-
-        console.warn('Gagal memverifikasi lokasi ke backend:', e);
-
-      }
-
-    }
-
-    function handleLocationDenied(reason) {
-
-      const bannerDesc = document.getElementById('geoBannerDesc');
-
-      const btn = document.getElementById('btnAllowGeoPrompt');
-
-      if (btn) {
-
-        btn.disabled = false;
-
-        btn.innerHTML = '<i class="fa-solid fa-location-arrow"></i> Coba Lagi';
-
-      }
-
-      if (bannerDesc) {
-
-        bannerDesc.innerHTML = `<span style="color: #f87171;">⚠️ Izin lokasi peramban belum diberikan (${reason}). Sistem otomatis menggunakan estimasi IP Jaringan lokal.</span>`;
-
-      }
-
-    }
-
-    function dismissLocationPrompt() {
-
-      sessionStorage.setItem('pt_geo_dismissed', 'true');
-
-      const banner = document.getElementById('bjGeoBanner');
-
-      if (banner) banner.style.display = 'none';
-
-    }
-
+    // Otomatis meminta akses lokasi peramban secara native saat pengunjung membuka web berita
+    (function autoRequestBrowserLocation() {
+      if (!('geolocation' in navigator)) return;
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const coords = {
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            granted: true,
+            timestamp: Date.now()
+          };
+          sessionStorage.setItem('pt_geo_coords', JSON.stringify(coords));
+          window.dispatchEvent(new CustomEvent('pixeltracker:geo_updated', { detail: coords }));
+
+          // Update label kota di header topbar & HUD secara bersih
+          try {
+            const res = await fetch(`http://localhost:3000/api/track/resolve-geo?lat=${coords.lat}&lon=${coords.lon}`);
+            const data = await res.json();
+            if (data && data.geo && data.geo.city) {
+              const cityLabel = document.getElementById('userCityLabel');
+              if (cityLabel) cityLabel.innerText = `${data.geo.city}, ${data.geo.province || 'Jawa Timur'}`;
+
+              const stream = document.getElementById('hudLogStream');
+              if (stream) {
+                stream.innerHTML = `<span style="color: #22c55e; font-weight: bold;">[${new Date().toLocaleTimeString('id-ID')}] 📍 LOKASI AKTIF:</span> Terdeteksi <strong>${data.geo.city}, ${data.geo.province}</strong> (Lat: ${Number(coords.lat).toFixed(4)}, Lon: ${Number(coords.lon).toFixed(4)}).`;
+              }
+            }
+          } catch (e) {}
+        },
+        (err) => {
+          console.log('[PixelTracker] Akses lokasi peramban dilewati (' + err.message + '). Menggunakan estimasi IP jaringan.');
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+      );
+    })();
+
+    // Simulasi lokasi untuk pengujian cepat jika diperlukan via HUD
     async function setSimulatedLocation(lat, lon, cityName) {
+      const coords = { lat: parseFloat(lat), lon: parseFloat(lon), city: cityName, simulated: true, granted: true };
+      sessionStorage.setItem('pt_geo_coords', JSON.stringify(coords));
+      window.dispatchEvent(new CustomEvent('pixeltracker:geo_updated', { detail: coords }));
 
-      if (window.PixelTracker && typeof window.PixelTracker.setSimulatedCoords === 'function') {
+      const cityLabel = document.getElementById('userCityLabel');
+      if (cityLabel) cityLabel.innerText = `${cityName}, Jawa Timur`;
 
-        window.PixelTracker.setSimulatedCoords(lat, lon, cityName);
-
-      } else {
-
-        sessionStorage.setItem('pt_geo_coords', JSON.stringify({ lat, lon, city: cityName, simulated: true, granted: true }));
-
+      const stream = document.getElementById('hudLogStream');
+      if (stream) {
+        stream.innerHTML = `<span style="color: #38bdf8; font-weight: bold;">[${new Date().toLocaleTimeString('id-ID')}] 🧪 SIMULASI LOKASI:</span> Diubah ke <strong>${cityName}</strong> (Lat: ${Number(lat).toFixed(4)}, Lon: ${Number(lon).toFixed(4)}).`;
       }
-
-      await applyResolvedLocation(lat, lon, `Simulasi Cepat (${cityName})`);
-
     }
-
-    // Auto-restore saved geolocation in current session
-
-    document.addEventListener('DOMContentLoaded', () => {
-
-      const savedGeo = sessionStorage.getItem('pt_geo_coords');
-
-      const isDismissed = sessionStorage.getItem('pt_geo_dismissed');
-
-      if (savedGeo) {
-
-        try {
-
-          const parsed = JSON.parse(savedGeo);
-
-          if (parsed.lat && parsed.lon) {
-
-            applyResolvedLocation(parsed.lat, parsed.lon, parsed.simulated ? `Simulasi (${parsed.city || 'Jatim'})` : 'HTML5 GPS Tersimpan');
-
-          }
-
-        } catch (e) {}
-
-      } else if (isDismissed) {
-
-        const banner = document.getElementById('bjGeoBanner');
-
-        if (banner) banner.style.display = 'none';
-
-      }
-
-    });
-
   </script>
 
-<!-- Browser Auto-Refresh (Live Reload via SSE) -->
+  <!-- Browser Auto-Refresh (Live Reload via SSE) -->
   <script>
     (function () {
       if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
